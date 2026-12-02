@@ -1,0 +1,66 @@
+/* Queries tab layout: the facet panel on the left and the summary, filter field and table
+   beside it. Sits inside the shared DetailWorkspace (components/shared/DetailWorkspace.css),
+   which scrolls this column and adds the details pane on the right (a slide-over below
+   1080px), the same as Prioritise. R7b-2: the facet panel is not rendered while the details
+   pane is open, so the table keeps the width. */
+.queries-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.queries-layout--detail-open {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.queries-facets {
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--dt-colors-border-neutral-subdued);
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.queries-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Summary strip: rows, billed GiB, billed cost (totals, or "x of y" when filtered). */
+.queries-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.queries-summary__tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--dt-colors-border-neutral-subdued);
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.queries-summary__value {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Bug #16 / R7b-2 round 1: the columns keep their minimum widths, and the table hides
+   Table, Executions, then Billed GiB (QueriesTable.tsx column visibility) instead of
+   scrolling sideways, so Billed cost always shows. */
+.queries-table {
+  min-width: 0;
+}
+
+/* Narrow content column: the facets stack above the table. */
+@media (max-width: 720px) {
+  .queries-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

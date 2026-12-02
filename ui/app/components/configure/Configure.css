@@ -1,0 +1,13 @@
+/* R8 (R4 carry-over): the Configure dialog's inner tab strip stays at the top of the
+   dialog body while the tab content scrolls. The first child of the Strato Tabs root is
+   the tab strip; the dialog body is the scroll container and has a 12px top padding, so
+   the strip sticks 12px higher and fills that padding (negative margin + padding keep
+   its resting position unchanged), and no content shows above it. */
+.configure-tabs > :first-child {
+  position: sticky;
+  top: -12px;
+  margin-top: -12px;
+  padding-top: 12px;
+  z-index: 3;
+  background: var(--dt-colors-background-surface-default, #fff);
+}

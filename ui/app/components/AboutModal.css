@@ -1,0 +1,208 @@
+/* About dialog (Hub app-details layout). Colours come from Strato tokens set inline in
+   AboutModal.tsx; this file only sizes and places things. */
+
+/* Screenshot strip (Hub app page): 16:10 tiles at ~58% of the strip width, so ~1.7 are visible and the
+   next one peeks in. --about-strip-accent is the Strato primary border colour, set inline. */
+.about-strip {
+  position: relative;
+  padding: 16px;
+}
+
+.about-strip__track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.about-strip__track::-webkit-scrollbar {
+  display: none;
+}
+
+.about-strip__item {
+  flex: 0 0 58%;
+  margin: 0;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.about-strip__tile {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: zoom-in;
+  outline: none;
+}
+
+.about-strip__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  height: auto;
+  object-fit: cover;
+}
+
+/* 2px primary border drawn over the image so the tile keeps the exact 16:10 size. */
+.about-strip__tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.about-strip__tile:hover::after,
+.about-strip__tile:focus-visible::after,
+.about-strip__tile--selected::after {
+  border-color: var(--about-strip-accent);
+}
+
+.about-strip__zoom {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.about-strip__tile:hover .about-strip__zoom,
+.about-strip__tile:focus-visible .about-strip__zoom {
+  opacity: 1;
+}
+
+.about-strip__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+}
+
+.about-strip__nav--prev {
+  left: 8px;
+}
+
+.about-strip__nav--next {
+  right: 8px;
+}
+
+/* Full-screen viewer, portalled to <body>. The About modal's overlay container sits at z-index 30
+   (Strato "overlay" elevation); 1000 keeps the viewer above it and below Strato notifications. */
+.about-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 72px;
+  gap: 16px;
+}
+
+.about-viewer__stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.about-viewer__img {
+  display: block;
+  max-width: 90vw;
+  max-height: 80vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.about-viewer__img--next {
+  animation: about-viewer-in-next 220ms ease-out;
+}
+
+.about-viewer__img--prev {
+  animation: about-viewer-in-prev 220ms ease-out;
+}
+
+@keyframes about-viewer-in-next {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+@keyframes about-viewer-in-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-viewer__img--next,
+  .about-viewer__img--prev {
+    animation: none;
+  }
+
+  .about-strip__zoom {
+    transition: none;
+  }
+}
+
+.about-viewer__bar {
+  flex: 0 0 auto;
+  width: min(90vw, 1100px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 16px;
+}
+
+.about-viewer__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.about-viewer__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.about-viewer__nav--prev {
+  left: 16px;
+}
+
+.about-viewer__nav--next {
+  right: 16px;
+}
+
+/* Two-column tab layout: main content (~70%) and a right sidebar (~30%). */
+.about-tab {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  gap: 32px;
+  padding: 16px 0;
+}
+
+@media (max-width: 900px) {
+  .about-tab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.about-value-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 4px 4px 12px;
+  max-width: 420px;
+}

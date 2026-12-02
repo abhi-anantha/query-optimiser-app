@@ -1,0 +1,137 @@
+/* Q19-L — shared row-details layout for the Asset Workspace, Attribution and
+   Recommendations tabs (same pattern as pages/Quadrant.css). The page fills the
+   shell's bounded tab panel (App.css); its content scrolls in the left column and
+   the details pane, only while a row is selected, sits beside it as a right-hand
+   column. The pane therefore starts below the main tab strip, never beside the app
+   intro. No JS height measurement. */
+.detail-workspace-page {
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+/* The min-height keeps both columns usable on very short windows: below it the
+   page keeps this height and the shell's tab panel scrolls instead. */
+.detail-workspace {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 320px;
+  column-gap: 12px;
+}
+
+.detail-workspace--with-detail {
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 32%);
+}
+
+/* Left column: the page content, scrolling inside itself so the details pane beside
+   it stays in view whichever row was clicked. Always rendered first, so opening or
+   closing the pane only changes the grid's columns and never remounts this element
+   or resets its scroll position. */
+.detail-workspace__main {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  /* Containing block for absolutely positioned descendants: Strato's visually hidden live regions
+     (<output>, announcers) sit at the end of the content. Without this they are positioned against
+     .detail-workspace, escape this scroller's clipping and stretch the shell's tab panel, which then
+     shows a second scrollbar next to this column's. */
+  position: relative;
+}
+
+/* Right column: the details panel in its own bordered pane; the panel keeps its
+   header fixed and scrolls only its body. */
+.detail-workspace__pane {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--dt-colors-border-neutral-subdued);
+  border-radius: 8px;
+  background: var(--dt-colors-background-surface-default);
+}
+
+/* Narrow windows: the content stays full width and the pane slides over it from
+   the right (close with its × button or Escape). */
+@media (max-width: 1080px) {
+  .detail-workspace--with-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detail-workspace__pane {
+    /* auto: the containing block is the whole workspace, not grid column 2. */
+    grid-column: auto;
+    grid-row: auto;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(420px, 100%);
+    box-sizing: border-box;
+    box-shadow: var(--dt-box-shadows-surface-floating-rest);
+    z-index: var(--dt-elevations-overlay);
+    animation: detail-workspace-slide-in 150ms ease-out;
+  }
+}
+
+@keyframes detail-workspace-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-workspace__pane {
+    animation: none;
+  }
+}
+
+/* The panel inside the pane: fills it as a flex column with a fixed header and a
+   scrolling body. */
+.detail-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 16px;
+  overflow: hidden;
+}
+
+.detail-panel__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.detail-panel__title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.detail-panel__close {
+  flex-shrink: 0;
+}
+
+.detail-panel__body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.qo-billed-query-preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}

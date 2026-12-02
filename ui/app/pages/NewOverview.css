@@ -1,0 +1,134 @@
+/* R5 — new Overview layout (mockup Overview board). Colours come from Strato components
+   and tokens; this file only sizes and places things. */
+.new-overview {
+  display: flex;
+  flex-direction: column;
+  /* O10 option 3: 12px (was 16) between KPI row, sub-tabs and panel; 4px on top, as the
+     tab panel above already pads 16px. */
+  gap: 12px;
+  padding: 4px 16px 16px;
+  /* Fills the bounded tab panel (App.css), so the panel below can take what is left. */
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.new-overview > * {
+  flex-shrink: 0;
+}
+
+.new-overview__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.new-overview__kpi-value {
+  font-family: var(--dt-typography-heading-level-3-family);
+  font-size: var(--dt-typography-heading-level-3-size);
+  font-weight: var(--dt-typography-heading-level-3-weight);
+  line-height: var(--dt-typography-heading-level-3-line-height);
+}
+
+/* O10 option 3 (compact cards): the type split is one small muted line; it wraps only
+   when the card is narrow. */
+.new-overview__kpi-split {
+  font-size: var(--dt-typography-text-small-default-size);
+  line-height: var(--dt-typography-text-small-default-line-height);
+}
+
+.new-overview__subtabs {
+  align-self: flex-start;
+}
+
+/* U17: every sub-tab is one bounded panel of at most 560px (mockup); content never grows
+   it. Below ~1000px of window height it takes the height left under the KPI row instead,
+   so the page never scrolls; the rows then scroll inside the panel. Under 220px the tab
+   panel itself scrolls (App.css). */
+.new-overview > .new-overview__panel {
+  flex: 1 1 auto;
+  min-height: 220px;
+  max-height: 560px;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.new-overview__panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.new-overview__panel-body > * {
+  flex-shrink: 0;
+}
+
+/* The one growing area of a panel (table, list or chart). */
+.new-overview__panel-body > .new-overview__fill {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Rows keep their height and the area scrolls (the Top apps document lines collapsed). */
+.new-overview__panel-body > .new-overview__fill > * {
+  flex-shrink: 0;
+}
+
+.new-overview__panel-footer {
+  margin-top: auto;
+}
+
+
+.new-overview__num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.new-overview__mono {
+  font-family: var(--dt-typography-code-base-default-family, monospace);
+}
+
+.new-overview__app-row {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 110px 84px;
+  gap: 12px;
+  align-items: center;
+  min-height: 34px;
+}
+
+.new-overview__docs {
+  margin: 0 0 4px 16px;
+  padding: 2px 10px;
+  border-left: 2px solid var(--dt-colors-border-neutral-default, #dadbe4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.new-overview__user-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 220px) minmax(0, 1fr) 110px 110px;
+  gap: 12px;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 4px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.new-overview__user-row:hover,
+.new-overview__user-row:focus-visible {
+  background: var(--dt-colors-background-container-neutral-subdued, #f9f9fa);
+}
+
+.new-overview__spike-details {
+  max-height: 140px;
+  overflow-y: auto;
+  flex-shrink: 0;
+  padding-block: 4px;
+}
+
+.new-overview__spike-details summary {
+  cursor: pointer;
+}

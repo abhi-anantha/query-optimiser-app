@@ -1,0 +1,48 @@
+{
+  "$schema": "https://developer.dynatrace.com/docs-assets/schema_strict_apps.json",
+  "dynatrace": "1",
+  "schemaId": "app-settings",
+  "version": "1.3.0",
+  "displayName": "Query Optimiser app settings",
+  "description": "Shared, app-wide settings for Query Optimiser. Written only by the app's admin-gated setAppSettings function (and the one-time migration from the old private document).",
+  "multiObject": false,
+  "ownerBasedAccessControl": false,
+  "properties": {
+    "showAttributionTab": {
+      "displayName": "Show Attribution tab",
+      "type": "boolean",
+      "nullable": false,
+      "default": false
+    },
+    "extendedTraceIngest": {
+      "displayName": "Extended trace ingest contracted",
+      "description": "Off (default): Full-Stack adaptive traces are included in Full-Stack Monitoring. On: adaptive trace volume above the Full-Stack included volume per 15-minute slot is billed as Traces ingest. Null means not set (off).",
+      "type": "boolean",
+      "nullable": true
+    },
+    "updatedAt": {
+      "displayName": "Last updated (ISO 8601)",
+      "type": "text",
+      "nullable": true,
+      "constraints": [
+        {
+          "type": "LENGTH",
+          "minLength": 0,
+          "maxLength": 64
+        }
+      ]
+    },
+    "updatedBy": {
+      "displayName": "Last updated by (user ID)",
+      "type": "text",
+      "nullable": true,
+      "constraints": [
+        {
+          "type": "LENGTH",
+          "minLength": 0,
+          "maxLength": 128
+        }
+      ]
+    }
+  }
+}

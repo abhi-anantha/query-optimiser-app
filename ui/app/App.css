@@ -1,0 +1,33 @@
+/* Q19-0a — bounded tab area (same approach as the optimize-redesign repo's
+   App.tsx): the shell column is the full content height, the intro/timeframe row
+   keeps its natural height, and the main Tabs take the rest. Strato's TabPanel is
+   the Tabs root's second flex child with `height: 100%` (installed
+   navigation/tabs/TabPanel.css); flex-basis 0 + min-height 0 make it take exactly
+   the height left under the tab strip, and `panelOverflow="scroll-y"` (set in
+   App.tsx) makes it scroll inside itself. */
+.app-shell {
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.app-shell__intro {
+  flex-shrink: 0;
+}
+
+.app-shell__tabs {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.app-shell__tabs > [role="tabpanel"] {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* Theme audit — raw <a> links (no Strato class) fall back to the browser's default
+   rgb(0,0,238), which is unreadable on the dark background. In dark mode only, give them
+   the Strato primary text token; light mode keeps its current look. */
+[data-theme="dark"] a:not([class]) {
+  color: var(--dt-colors-text-primary-default);
+}

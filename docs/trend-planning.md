@@ -1,0 +1,7 @@
+# Trend comparisons
+
+In **Trend Analysis → Trend → Compare**, **Compare halves** uses the daily rows on screen. Choose **Previous period** to compare the selected range with the immediately preceding range of equal duration. **Custom range** accepts inclusive UTC dates. Select **Apply baseline** to load that range. Both the selected and baseline periods must contain at least four complete UTC days, with billing activity on at least four complete days in the baseline. A custom baseline can cover up to 400 completed days.
+
+The four spend cards show selected spend minus baseline spend. The unit-cost change compares the cost per billed GiB (GiB-day for Retain) across those ranges. Metrics data-point ingest contributes to spend and is excluded from the GiB unit rate. The table ranks the eight largest absolute cost changes by bucket, or by app for Query. It uses totals for each requested range. When ranges differ in duration, compare their dates before interpreting the difference. A missing baseline or missing denominator suppresses the corresponding comparison.
+
+The app loads an external baseline on selection, through the shared request queue and retry policy. It requests both daily billing series in UTC-aligned slices of at most seven days. A platform-stopped slice can split again on a UTC day boundary. The session cache keeps successful baseline results, and switching between a bucket and an app uses the same data.

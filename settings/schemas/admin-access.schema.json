@@ -1,0 +1,80 @@
+{
+  "$schema": "https://developer.dynatrace.com/docs-assets/schema_strict_apps.json",
+  "dynatrace": "1",
+  "schemaId": "admin-access",
+  "version": "1.0.0",
+  "displayName": "Query Optimiser admins",
+  "description": "The app's admin list, keyed by user ID. Written only by the app's admin-gated setAdminAccess function (and the one-time migration from the old private document). Writers also need IAM app-settings:objects:write for this app.",
+  "multiObject": false,
+  "ownerBasedAccessControl": false,
+  "types": {
+    "AdminEntry": {
+      "type": "object",
+      "version": "1.0.0",
+      "versionInfo": "",
+      "displayName": "Admin",
+      "description": "One admin. Exactly one of userId and pendingEmail is set.",
+      "summaryPattern": "{email}",
+      "properties": {
+        "userId": {
+          "displayName": "User ID",
+          "description": "The admin's Dynatrace user ID. The server checks this.",
+          "type": "text",
+          "nullable": true,
+          "constraints": [{ "type": "LENGTH", "minLength": 1, "maxLength": 128 }]
+        },
+        "pendingEmail": {
+          "displayName": "Pending email",
+          "description": "Set only until this person first uses the app; then replaced by their user ID.",
+          "type": "text",
+          "nullable": true,
+          "constraints": [{ "type": "LENGTH", "minLength": 3, "maxLength": 320 }]
+        },
+        "email": {
+          "displayName": "Email (display only)",
+          "type": "text",
+          "nullable": true,
+          "constraints": [{ "type": "LENGTH", "minLength": 0, "maxLength": 320 }]
+        },
+        "addedBy": {
+          "displayName": "Added by (user ID)",
+          "type": "text",
+          "nullable": true,
+          "constraints": [{ "type": "LENGTH", "minLength": 0, "maxLength": 128 }]
+        },
+        "addedAt": {
+          "displayName": "Added at (ISO 8601)",
+          "type": "text",
+          "nullable": true,
+          "constraints": [{ "type": "LENGTH", "minLength": 0, "maxLength": 64 }]
+        }
+      }
+    }
+  },
+  "properties": {
+    "admins": {
+      "displayName": "Admins",
+      "type": "list",
+      "items": {
+        "displayName": "Admin",
+        "type": { "$ref": "#/types/AdminEntry" }
+      },
+      "minObjects": 0,
+      "maxObjects": 100,
+      "nullable": false,
+      "default": []
+    },
+    "updatedAt": {
+      "displayName": "Last updated (ISO 8601)",
+      "type": "text",
+      "nullable": true,
+      "constraints": [{ "type": "LENGTH", "minLength": 0, "maxLength": 64 }]
+    },
+    "updatedBy": {
+      "displayName": "Last updated by (user ID)",
+      "type": "text",
+      "nullable": true,
+      "constraints": [{ "type": "LENGTH", "minLength": 0, "maxLength": 128 }]
+    }
+  }
+}

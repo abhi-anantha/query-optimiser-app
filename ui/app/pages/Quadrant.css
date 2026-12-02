@@ -1,0 +1,231 @@
+/* Q19-0a/Q19-0c — Quadrant tab layout, the same structure as the shared
+   DetailWorkspace (components/shared/DetailWorkspace.css). The page fills the
+   shell's bounded tab panel (App.css) and, once loaded, the whole page is the
+   workspace grid: the left column (summary cards, mapped/filters row, Map/List,
+   "Cost outside this map") scrolls itself, and the details pane beside it spans
+   the page's full height. No JS height measurement. */
+.quadrant-page {
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+/* New view's Prioritise: same padding as .new-overview so the KPI cards match width. */
+.quadrant-page--new {
+  padding: 4px 16px 16px;
+}
+
+/* Loading/error/degenerate messages keep their natural height. */
+.quadrant-page > * {
+  flex-shrink: 0;
+}
+
+/* Rules below that override `flex` share this file's single-class specificity and
+   win by coming later — keep the order. */
+
+/* Left column + details pane (only while an asset is selected). flex-basis 0 and
+   no min-height: the grid takes exactly the height left in the page, so it is never
+   taller than the shell's tab panel; short windows scroll the left column instead. */
+.quadrant-workspace {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1 1 0;
+  min-height: 0;
+  column-gap: 12px;
+}
+
+.quadrant-workspace--with-detail {
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 32%);
+}
+
+/* Left column: everything except the details pane. Scrolls itself, so the pane
+   beside it stays put whatever the window height. */
+.quadrant-main {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.quadrant-main > * {
+  flex-shrink: 0;
+}
+
+/* Map/List takes the column's remaining height, never less than 420px (tab strip
+   36px + Strato's 16px tab panel top padding + the map at its floor: 260px plot,
+   quadrant-name rows, axis caption, cohort line) — below that the column scrolls
+   instead of squashing the map. Q14: the floor was 480px (320px plot), which pushed
+   the plot's bottom past the column at 1280x720; at 420px the whole plot and its
+   bottom quadrant names fit there. Positioned for the selection hint. */
+.quadrant-view {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 420px;
+  min-height: 420px;
+}
+
+.quadrant-view-tabs {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* Strato's TabPanel is the Tabs root's second flex child (installed
+   navigation/tabs/TabPanel.css gives it height: 100%); flex-basis 0 makes it take
+   exactly the height left under the tab strip. */
+.quadrant-view-tabs > [role="tabpanel"] {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* Sits on the Map/List tab strip's row, right-aligned. 32px = the strip's tab
+   button height (6px + 6px padding around one line), so the text centres on the
+   tab labels. Non-interactive. */
+.quadrant-selection-hint {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  max-width: 60%;
+  color: var(--dt-colors-text-neutral-subdued);
+  font-size: var(--dt-typography-text-small-default-size);
+  line-height: var(--dt-typography-text-small-default-line-height);
+  text-align: right;
+  pointer-events: none;
+  z-index: var(--dt-elevations-default);
+}
+
+/* Right column: the details panel in its own bordered pane, the full page height
+   (top aligned with the summary cards); the panel itself keeps its header and tab
+   bar fixed and scrolls only the tab body. */
+.quadrant-detail-pane {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--dt-colors-border-neutral-subdued);
+  border-radius: 8px;
+  background: var(--dt-colors-background-surface-default);
+}
+
+/* Narrow windows: the page stays full width and the panel slides over the whole
+   page grid from the right, full page height (close with its × button or Escape). */
+@media (max-width: 1080px) {
+  .quadrant-workspace--with-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Always-on pane (Prioritise) with nothing selected: no room beside the map, so it
+     stays out of the way until an asset is selected. */
+  .quadrant-workspace--empty-detail .quadrant-detail-pane {
+    display: none;
+  }
+
+  .quadrant-detail-pane {
+    /* auto: the containing block is the whole workspace, not grid column 2. */
+    grid-column: auto;
+    grid-row: auto;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(420px, 100%);
+    box-sizing: border-box;
+    box-shadow: var(--dt-box-shadows-surface-floating-rest);
+    z-index: var(--dt-elevations-overlay);
+    animation: quadrant-detail-slide-in 150ms ease-out;
+  }
+}
+
+@keyframes quadrant-detail-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quadrant-detail-pane {
+    animation: none;
+  }
+}
+
+/* R6 — Prioritise: the map without the Map/List tab strip. The floor is the classic
+   Map tab's 420px less its tab strip (36px) and tab panel top padding (16px), so the
+   plot keeps the same 260px minimum. */
+.quadrant-view--bare {
+  flex: 1 0 368px;
+  min-height: 368px;
+}
+
+.quadrant-view-bare-fill {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* R6 — Prioritise: "See all assets in the Explore tab" (mockup: a bordered
+   row under the map, prompt on the left, link on the right). */
+.quadrant-all-assets-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--dt-colors-border-neutral-subdued);
+  border-radius: 8px;
+}
+
+/* Prioritise: the always-on pane's empty state (nothing selected). */
+.quadrant-detail-empty__label {
+  color: var(--dt-colors-text-neutral-subdued);
+}
+
+/* Quadrant tag in tables (QuadrantTag). */
+.quadrant-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: var(--dt-typography-text-small-default-size);
+  line-height: var(--dt-typography-text-small-default-line-height);
+  white-space: nowrap;
+}
+
+.quadrant-tag__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Overview: filters on the tab strip's row (right-aligned, like the selection hint but
+   interactive), and one footer line for the mapped-cost text and the Explore link. */
+.quadrant-toolbar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: var(--dt-elevations-default);
+}
+
+@media (max-width: 1080px) {
+  /* Narrow page: the tab strip is too short for the tabs and both filters. */
+  .quadrant-toolbar {
+    position: static;
+    padding-bottom: 8px;
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "./.dt-app/app.config.schema.json",
+  "environmentUrl": "https://your-environment.apps.dynatrace.com/",
+  "app": {
+    "name": "Query Optimiser",
+    "icon": "brand/query-optimiser.png",
+    "version": "0.8.5",
+    "description": "Prioritise, seek recommendations and govern Grail query, ingest and retain cost.",
+    "id": "my.query.optimiser",
+    "scopes": [
+      {
+        "name": "storage:bucket-definitions:read",
+        "comment": "Read tenant bucket definitions and included-query retention configuration for the read-only log licensing comparison."
+      },
+      {
+        "name": "storage:system:read",
+        "comment": "Read dt.system.events (billing usage events) and dt.system.query_executions (a view on dt.system.events) — source of truth for all Ingest/Retain/Query cost and query metadata. Confirmed via Dynatrace docs: 'Permissions in Grail' + 'System event models'."
+      },
+      {
+        "name": "storage:buckets:read",
+        "comment": "Read dt.system.buckets for retention_days/table-type lookup. Also required IN ADDITION to storage:system:read even for queries that don't directly fetch buckets — its absence causes queries to silently SUCCEED with 0 rows rather than a 403 (confirmed failure mode, see architecture doc Section 3 / build plan Technical Gotchas)."
+      },
+      {
+        "name": "document:documents:read",
+        "comment": "Read-only, as the calling user. (1) This app's own three old settings documents (rate card, admin list, app settings), only for the one-time R1 migration into app settings (and read-only while that store can't be read); they are left in place. (2) Dashboard and notebook content, to show the real DQL behind dashboard tiles and notebook sections (Explore list text, full text on demand and Evidence: api/lib/querySources.ts; Classic findings, dashboards only: api/lib/realQueryText.ts). (3) Document metadata only (never content) in api/documentAccess.function.ts: an accessible dashboard / notebook shows its name ('<name> Dashboard'), one the viewer can't open (403 / 404) is labelled 'Private Dashboard <id>…'; names are display only and never sent to Davis Assist. (4) Classic Overview: dashboard names for the top dashboards (api/inventoryDashboardCost.function.ts). The app makes no document create, update or delete call."
+      },
+      {
+        "name": "app-settings:objects:read",
+        "comment": "Read the app's shared config (rate card, admin list, app settings) so every user sees the same rates, the same admin list and the same settings."
+      },
+      {
+        "name": "app-settings:objects:write",
+        "comment": "Write the app's shared config, only from the admin-gated functions setRateCard, setRateCardConnection, fetchRateCard, setAdminAccess and setAppSettings, the first-admin step of a successful testRateCardConnection while the admin list is empty, plus the one-time migration of the owner's old documents. Tenant IAM also needs to grant the user app-settings:objects:write."
+      },
+      {
+        "name": "davis-copilot:conversations:execute",
+        "comment": "Q19-A: invoke Dynatrace Assist (Davis CoPilot) only from api/getRecommendation.function.ts, only after an explicit user click on Ask Assist for one Dashboard, Notebook, Davis Anomaly Detector, Workflow, App or Integration asset. The function re-derives the evidence server-side and sends asset type + id, timeframe, cost figures and sanitised DQL (comments and quoted literals removed) — never user identities or asset names. Read-only: no tenant data is changed."
+      },
+      {
+        "name": "automation:workflows:read",
+        "comment": "Explore (queriesBilled list text, queryTextByKey full text, Evidence): read one workflow definition by the id a query billing event names (client.workflow_context) to show the real DQL of its execute-dql-query task (api/lib/querySources.ts). Read-only, as the calling user; each workflow is read once per call and a failure (e.g. another user's private workflow) only leaves that row without real text."
+      },
+      {
+        "name": "settings:objects:read",
+        "comment": "Explore (queriesBilled list text, queryTextByKey full text, Evidence): read one Davis anomaly detector settings object (schema builtin:davis.anomaly-detectors) by the dt.task.id its query billing event names, to show the detector's real DQL (api/lib/querySources.ts). Read-only; each object is read once per call and a failure (e.g. a deleted detector) only leaves that row without real text."
+      },
+      {
+        "name": "environment-api:credentials:read",
+        "comment": "R2 rate card service: testRateCardConnection and fetchRateCard read one admin-configured Credential Vault entry by its ID (type Token, AppEngine scope, holding the OAuth client secret dt0s02.…; the client ID is derived from it), exchange it at sso.dynatrace.com for a short-lived token and read the account rate card from api.dynatrace.com. Credential values and tokens are never stored, logged or returned."
+      }
+    ]
+  }
+}

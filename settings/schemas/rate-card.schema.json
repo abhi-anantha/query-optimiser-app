@@ -1,0 +1,372 @@
+{
+  "$schema": "https://developer.dynatrace.com/docs-assets/schema_strict_apps.json",
+  "dynatrace": "1",
+  "schemaId": "rate-card",
+  "version": "1.1.0",
+  "displayName": "Query Optimiser rate card",
+  "description": "Shared rate card used for every cost figure in Query Optimiser. Written only by the app's admin-gated functions setRateCard, setRateCardConnection and fetchRateCard (and the one-time migration from the old private document). Holds identifiers only (account UUID, vault credential ID), never a secret.",
+  "multiObject": false,
+  "ownerBasedAccessControl": false,
+  "types": {
+    "Connection": {
+      "type": "object",
+      "version": "1.0.0",
+      "versionInfo": "",
+      "displayName": "Rate card connection",
+      "description": "Identifiers for the account rate-card fetch. Not secrets: the OAuth client id and secret stay in the Credential Vault entry.",
+      "summaryPattern": "{accountUuid}",
+      "properties": {
+        "accountUuid": {
+          "displayName": "Account UUID",
+          "description": "Null means not configured.",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "PATTERN",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            }
+          ]
+        },
+        "vaultCredentialId": {
+          "displayName": "Vault credential ID",
+          "description": "CREDENTIALS_VAULT-… of a User and password entry (user = OAuth client id, password = client secret). Null means not configured.",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "PATTERN",
+              "pattern": "^CREDENTIALS_VAULT-[A-Za-z0-9]{1,46}$"
+            }
+          ]
+        },
+        "updatedBy": {
+          "displayName": "Last updated by (user ID)",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 0,
+              "maxLength": 128
+            }
+          ]
+        },
+        "updatedAt": {
+          "displayName": "Last updated (ISO 8601)",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 0,
+              "maxLength": 64
+            }
+          ]
+        }
+      }
+    },
+    "ApiRate": {
+      "type": "object",
+      "version": "1.0.0",
+      "versionInfo": "",
+      "displayName": "Fetched rate",
+      "description": "One capability of the current quote, priced per single unit (the API's `price`).",
+      "summaryPattern": "{key}",
+      "properties": {
+        "key": {
+          "displayName": "Capability key",
+          "type": "text",
+          "nullable": false,
+          "default": "",
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          ]
+        },
+        "dataType": {
+          "displayName": "Data type",
+          "description": "logs, events, traces or metrics.",
+          "type": "text",
+          "nullable": false,
+          "default": "",
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 16
+            }
+          ]
+        },
+        "capability": {
+          "displayName": "Capability",
+          "description": "ingest, query, retain or retainIncludedQueries.",
+          "type": "text",
+          "nullable": false,
+          "default": "",
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 32
+            }
+          ]
+        },
+        "value": {
+          "displayName": "Price per single unit",
+          "type": "float",
+          "nullable": false,
+          "default": 0,
+          "constraints": [
+            {
+              "type": "RANGE",
+              "minimum": 0
+            }
+          ]
+        },
+        "unit": {
+          "displayName": "Single unit (display only)",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 0,
+              "maxLength": 100
+            }
+          ]
+        },
+        "quotedUnitOfMeasure": {
+          "displayName": "Quoted unit of measure (as returned)",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 0,
+              "maxLength": 100
+            }
+          ]
+        },
+        "included": {
+          "displayName": "Included (price 0)",
+          "type": "boolean",
+          "nullable": false,
+          "default": false
+        }
+      }
+    },
+    "ApiRateCard": {
+      "type": "object",
+      "version": "1.0.0",
+      "versionInfo": "",
+      "displayName": "Last successful fetch",
+      "description": "The current quote's rates from the last successful fetchRateCard. fetchedAt null means never fetched. A failed fetch leaves this unchanged.",
+      "summaryPattern": "{quoteNumber}",
+      "properties": {
+        "quoteNumber": {
+          "displayName": "Quote number",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 0,
+              "maxLength": 64
+            }
+          ]
+        },
+        "validFrom": {
+          "displayName": "Quote start (as returned)",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 0,
+              "maxLength": 64
+            }
+          ]
+        },
+        "validTo": {
+          "displayName": "Quote end (as returned)",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 0,
+              "maxLength": 64
+            }
+          ]
+        },
+        "currencyCode": {
+          "displayName": "Currency code (display only)",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 0,
+              "maxLength": 8
+            }
+          ]
+        },
+        "fetchedAt": {
+          "displayName": "Fetched at (ISO 8601)",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 0,
+              "maxLength": 64
+            }
+          ]
+        },
+        "fetchedBy": {
+          "displayName": "Fetched by (user ID)",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 0,
+              "maxLength": 128
+            }
+          ]
+        },
+        "rates": {
+          "displayName": "Rates",
+          "type": "list",
+          "items": {
+            "displayName": "Rate",
+            "type": {
+              "$ref": "#/types/ApiRate"
+            }
+          },
+          "minObjects": 0,
+          "maxObjects": 20,
+          "nullable": false,
+          "default": []
+        },
+        "missingKeys": {
+          "displayName": "Missing capability keys",
+          "type": "list",
+          "items": {
+            "displayName": "Key",
+            "type": "text",
+            "constraints": [
+              {
+                "type": "LENGTH",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            ]
+          },
+          "minObjects": 0,
+          "maxObjects": 20,
+          "nullable": false,
+          "default": []
+        }
+      }
+    }
+  },
+  "properties": {
+    "queryRatePerGib": {
+      "displayName": "Query rate per GiB scanned",
+      "description": "Null means not set (the app falls back to the public list price).",
+      "type": "float",
+      "nullable": true,
+      "constraints": [
+        {
+          "type": "RANGE",
+          "minimum": 0
+        }
+      ]
+    },
+    "ingestRatePerGib": {
+      "displayName": "Ingest & Process rate per GiB",
+      "description": "Null means not set (the app falls back to the public list price).",
+      "type": "float",
+      "nullable": true,
+      "constraints": [
+        {
+          "type": "RANGE",
+          "minimum": 0
+        }
+      ]
+    },
+    "retainStandardRatePerGibDay": {
+      "displayName": "Retain rate per GiB-day",
+      "description": "Null means not set (the app falls back to the public list price).",
+      "type": "float",
+      "nullable": true,
+      "constraints": [
+        {
+          "type": "RANGE",
+          "minimum": 0
+        }
+      ]
+    },
+    "retainRwiqRatePerGibDay": {
+      "displayName": "Retain with Included Queries rate per GiB-day",
+      "description": "Null means not set (the app falls back to the public list price).",
+      "type": "float",
+      "nullable": true,
+      "constraints": [
+        {
+          "type": "RANGE",
+          "minimum": 0
+        }
+      ]
+    },
+    "updatedAt": {
+      "displayName": "Last updated (ISO 8601)",
+      "type": "text",
+      "nullable": true,
+      "constraints": [
+        {
+          "type": "LENGTH",
+          "minLength": 0,
+          "maxLength": 64
+        }
+      ]
+    },
+    "updatedBy": {
+      "displayName": "Last updated by (user ID)",
+      "type": "text",
+      "nullable": true,
+      "constraints": [
+        {
+          "type": "LENGTH",
+          "minLength": 0,
+          "maxLength": 128
+        }
+      ]
+    },
+    "overrideEnabled": {
+      "displayName": "Manual override enabled",
+      "description": "True: the saved rates above override fetched rates. Null (never set) means: on when the saved rates differ from the public list prices (pre-R2 behaviour).",
+      "type": "boolean",
+      "nullable": true
+    },
+    "connection": {
+      "displayName": "Rate card connection",
+      "type": {
+        "$ref": "#/types/Connection"
+      },
+      "nullable": false
+    },
+    "api": {
+      "displayName": "Fetched rate card",
+      "type": {
+        "$ref": "#/types/ApiRateCard"
+      },
+      "nullable": false
+    }
+  }
+}
